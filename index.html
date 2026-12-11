@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b5d3b">
-<title>DESCANSO TAXI 2026 APCA</title>
+<title>DESCANSO TAXI APCA</title>
 <link rel="apple-touch-icon" href="app-icon-512.png">
 <link rel="icon" type="image/png" href="app-icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -28,6 +28,9 @@
   .chk{ display:flex; align-items:center; gap:8px; font-size:14px; font-weight:600; padding:10px 0; }
   .chk input{ width:22px; height:22px; }
   .grupo{ font-size:12px; color:#5a6268; margin-top:8px; min-height:16px; }
+  .anios{ display:flex; gap:8px; margin-top:10px; }
+  .anios button{ flex:1; border:2px solid var(--borde); background:#fff; color:#5a6268; font-size:15px; font-weight:800; padding:9px 0; border-radius:10px; cursor:pointer; }
+  .anios button.on{ background:var(--verde); color:#fff; border-color:var(--verde); }
   .navmes{ display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
   .navmes button{ border:none; background:#e8eef0; color:#0b3b28; font-size:18px; font-weight:800; width:44px; height:40px; border-radius:10px; }
   .navmes .mes{ font-size:16px; font-weight:800; color:var(--verde); text-transform:capitalize; }
@@ -51,17 +54,13 @@
   .leyenda{ display:flex; flex-wrap:wrap; gap:8px 12px; margin-top:6px; }
   .leyenda span{ font-size:12px; display:flex; align-items:center; gap:6px; }
   .dot{ width:14px; height:14px; border-radius:4px; display:inline-block; }
-  .resumen{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:4px; }
-  .kpi{ background:#f4f6f7; border-radius:10px; padding:10px; text-align:center; }
-  .kpi b{ display:block; font-size:20px; color:var(--verde); }
-  .kpi small{ font-size:11px; color:#5a6268; }
   .aviso{ background:#fff8e1; border:1px solid #f0d98a; border-radius:12px; padding:11px 13px; font-size:12px; color:#5b4b16; line-height:1.5; }
   footer{ font-size:11px; color:#8a9299; text-align:center; margin-top:12px; line-height:1.5; }
 </style>
 </head>
 <body>
 <header>
-  <h1>DESCANSO TAXI 2026 APCA</h1>
+  <h1>DESCANSO TAXI APCA</h1>
   <p>Consulta orientativa por número de licencia</p>
   <p style="margin-top:4px">* Si detecta algún error, comuníquelo.</p>
 </header>
@@ -75,6 +74,10 @@
     <div style="flex:0 0 auto">
       <label class="chk"><input id="adaptado" type="checkbox"> Vehículo adaptado</label>
     </div>
+  </div>
+  <div class="anios">
+    <button id="y2026" data-y="2026">2026</button>
+    <button id="y2027" data-y="2027">2027</button>
   </div>
   <div class="grupo" id="grupo"></div>
 </div>
@@ -95,20 +98,22 @@
   <div class="leyenda">
     <span><i class="dot" style="background:var(--c-trab)"></i>Trabajas</span>
     <span><i class="dot" style="background:var(--c-desc)"></i>Descanso día (semanal)</span>
-    <span><i class="dot" style="background:var(--c-914)"></i>Descanso 09–14</span>
+    <span><i class="dot" style="background:var(--c-914)"></i>Descanso de finde/festivo</span>
     <span><i class="dot" style="background:var(--c-esp)"></i>Especial 24 h</span>
     <span><i class="dot" style="background:var(--c-exe)"></i>Exento (adaptado)</span>
     <span><i class="dot" style="background:var(--c-ref)"></i>Refuerzo (no descansas esa semana)</span>
   </div>
 </div>
 
-<div class="aviso">Ayuda <b>no oficial</b>. Manda la resolución de la Junta. Válida para <b>2026</b>. Los vehículos adaptados no tienen descansos ni límite de horas.</div>
+<div class="aviso" id="aviso">Ayuda <b>no oficial</b>. Manda la resolución de la Junta. Los vehículos adaptados no tienen descansos ni límite de horas.</div>
 <footer id="foot"></footer>
 
 <script>
 (function(root){
-  // ===== APC Alicante 2026 — Resolución D.G. 27/11/2025 (DOGV 03/12/2025) =====
-  function grupoInfo(lic){
+  function within(s,a,b){ return s>=a && s<=b; }
+
+  /* ===================== 2026 — Resolución D.G. 27/11/2025 (DOGV 03/12/2025) ===================== */
+  function grupoInfo26(lic){
     if(lic>=1  && lic<=106) return {letra:'B', dia:5, diaN:'Viernes'};
     if(lic>=107&& lic<=212) return {letra:'C', dia:1, diaN:'Lunes'};
     if(lic>=213&& lic<=318) return {letra:'D', dia:2, diaN:'Martes'};
@@ -116,10 +121,7 @@
     if(lic>=426&& lic<=538) return {letra:'A', dia:4, diaN:'Jueves'};
     return null;
   }
-  function within(s,a,b){ return s>=a && s<=b; }
-
-  // Refuerzos (último dígito -> esa semana NO se descansa nada)
-  var REFUERZOS = [
+  var REFUERZOS26 = [
     {d:[4,5], a:'2026-04-11', b:'2026-04-19'}, {d:[6,7], a:'2026-04-18', b:'2026-04-26'},
     {d:[8,9], a:'2026-04-25', b:'2026-05-03'}, {d:[0,1], a:'2026-05-02', b:'2026-05-10'},
     {d:[2,3], a:'2026-05-09', b:'2026-05-17'}, {d:[4,5], a:'2026-05-16', b:'2026-05-24'},
@@ -129,60 +131,40 @@
     {d:[8,9], a:'2026-10-10', b:'2026-10-18'}, {d:[0,1], a:'2026-10-17', b:'2026-10-25'},
     {d:[2,3], a:'2026-10-24', b:'2026-11-01'}
   ];
-  function enRefuerzo(iso,dig){
-    for(var i=0;i<REFUERZOS.length;i++){ var r=REFUERZOS[i];
-      if(r.d.indexOf(dig)>=0 && within(iso,r.a,r.b)) return true; }
-    return false;
-  }
-  // Fechas especiales 24 h (toda la flota, sin descanso)
-  var ESPECIAL = [
+  function enRefuerzo26(iso,dig){ for(var i=0;i<REFUERZOS26.length;i++){ var r=REFUERZOS26[i]; if(r.d.indexOf(dig)>=0 && within(iso,r.a,r.b)) return true; } return false; }
+  var ESPECIAL26 = [
     ['2026-01-01','2026-01-01','Año Nuevo'], ['2026-04-03','2026-04-05','Semana Santa'],
     ['2026-05-01','2026-05-01','1 de mayo'], ['2026-06-19','2026-06-25','Hogueras / San Juan'],
     ['2026-12-12','2026-12-12','Refuerzo diciembre'], ['2026-12-19','2026-12-19','Refuerzo diciembre'],
     ['2026-12-24','2026-12-25','Navidad'], ['2026-12-31','2026-12-31','Nochevieja']
   ];
-  function fechaEspecial(iso){ for(var i=0;i<ESPECIAL.length;i++){ if(within(iso,ESPECIAL[i][0],ESPECIAL[i][1])) return ESPECIAL[i][2]; } return null; }
-  // Libre a partir de las 13:00
-  var LIBRE1300 = {'2026-12-17':1,'2026-12-18':1,'2026-12-21':1,'2026-12-22':1,'2026-12-23':1};
-  // Festivos par/impar: valor = grupo que TRABAJA
-  var PARIMPAR = {'2026-01-06':'pares','2026-03-19':'impares','2026-04-06':'pares','2026-04-16':'impares','2026-10-09':'pares','2026-10-12':'impares','2026-12-08':'pares'};
-  // Fines de semana especiales (poster oficial; el JSON no los lista — CONFIRMAR)
-  var FINDE_ESP = {'2026-01-31':'impares','2026-02-01':'pares','2026-10-31':'impares','2026-11-01':'pares'};
-  // Resto de festivos (descanso 09–14 toda la flota). 2026: ninguno suelto — todos caen en las reglas anteriores.
-  var RESTO = {};
+  function fechaEspecial26(iso){ for(var i=0;i<ESPECIAL26.length;i++){ if(within(iso,ESPECIAL26[i][0],ESPECIAL26[i][1])) return ESPECIAL26[i][2]; } return null; }
+  var LIBRE130026 = {'2026-12-17':1,'2026-12-18':1,'2026-12-21':1,'2026-12-22':1,'2026-12-23':1};
+  var PARIMPAR26 = {'2026-01-06':'pares','2026-03-19':'impares','2026-04-06':'pares','2026-04-16':'impares','2026-10-09':'pares','2026-10-12':'impares','2026-12-08':'pares'};
+  var FINDE_ESP26 = {'2026-01-31':'impares','2026-02-01':'pares','2026-10-31':'impares','2026-11-01':'pares'};
 
-  function estado(iso, lic, adaptado){
+  function estado26(iso, lic, adaptado){
     var d = new Date(iso+'T12:00:00');
-    var dow = d.getDay();                 // 0 dom .. 6 sáb
+    var dow = d.getDay();
     var par = (lic%2===0), dig = lic%10;
     var esFinde = (dow===0 || dow===6);
     function lim(fest){ return (esFinde||fest) ? '24 h' : (within(iso,'2026-06-01','2026-09-11')?'24 h':'16 h'); }
 
-    if(adaptado)
-      return {cat:'exento', trabaja:true, descanso:null, limite:'24 h', msg:'Vehículo adaptado: exento de descansos, 24 h todos los días.'};
-
-    var fe = fechaEspecial(iso);
-    // Dos dimensiones independientes: las HORAS dependen solo del tipo de día
-    // (festivo/finde/especial/verano = 24 h; resto L-V = 16 h). El refuerzo SOLO
-    // quita el descanso, nunca cambia el tope de horas.
-    var esFestOEsp = !!fe || !!PARIMPAR[iso];
-    if(enRefuerzo(iso,dig))
+    if(adaptado) return {cat:'exento', trabaja:true, descanso:null, limite:'24 h', msg:'Vehículo adaptado: exento de descansos, 24 h todos los días.'};
+    var fe = fechaEspecial26(iso);
+    var esFestOEsp = !!fe || !!PARIMPAR26[iso];
+    if(enRefuerzo26(iso,dig))
       return {cat:'refuerzo', trabaja:true, descanso:null, limite:lim(esFestOEsp), msg:'Semana de refuerzo: esta semana NO descansas.'};
-
     if(fe)
       return {cat:'especial', trabaja:true, descanso:null, limite:'24 h', msg:fe+': 24 h toda la flota, sin descanso.'};
-
-    if(PARIMPAR[iso]){
-      var t = PARIMPAR[iso]; var yo = (t==='pares'&&par)||(t==='impares'&&!par);
+    if(PARIMPAR26[iso]){
+      var t = PARIMPAR26[iso]; var yo = (t==='pares'&&par)||(t==='impares'&&!par);
       return yo ? {cat:'festivo-trab', trabaja:true, descanso:null, limite:'24 h', msg:'Festivo: te toca TRABAJAR (24 h).'}
                 : {cat:'festivo', trabaja:false, descanso:'09:00–14:00', limite:'24 h', msg:'Festivo: descanso 09:00–14:00.'};
     }
-    if(RESTO[iso])
-      return {cat:'festivo', trabaja:false, descanso:'09:00–14:00', limite:'24 h', msg:'Festivo: descanso 09:00–14:00.'};
-
     if(esFinde){
-      if(FINDE_ESP[iso]){
-        var te = FINDE_ESP[iso]; var yoe = (te==='pares'&&par)||(te==='impares'&&!par);
+      if(FINDE_ESP26[iso]){
+        var te = FINDE_ESP26[iso]; var yoe = (te==='pares'&&par)||(te==='impares'&&!par);
         return yoe ? {cat:'finde-trab', trabaja:true, descanso:null, limite:'24 h', msg:'Fin de semana especial: te toca TRABAJAR (24 h).'}
                    : {cat:'descanso-finde', trabaja:false, descanso:'09:00–14:00', limite:'24 h', msg:'Fin de semana especial: descanso 09:00–14:00.'};
       }
@@ -193,18 +175,89 @@
       return yoD ? {cat:'descanso-finde', trabaja:false, descanso:'09:00–14:00', limite:'24 h', msg:'Fin de semana: descanso 09:00–14:00.'}
                  : {cat:'trabajo', trabaja:true, descanso:null, limite:'24 h', msg:'Fin de semana: te toca TRABAJAR (24 h).'};
     }
-
-    var g = grupoInfo(lic);
+    var g = grupoInfo26(lic);
     if(g && dow===g.dia){
-      // En los días de refuerzo "libre a partir de las 13:00" el descanso del grupo acaba a las 13:00.
-      var franja = LIBRE1300[iso] ? '02:00–13:00'
+      var franja = LIBRE130026[iso] ? '02:00–13:00'
                  : (within(iso,'2026-06-02','2026-09-05') ? '02:00–14:00' : '02:00–22:00');
-      var nota = LIBRE1300[iso] ? ' (refuerzo: libre a partir de las 13:00)' : '';
+      var nota = LIBRE130026[iso] ? ' (refuerzo: libre a partir de las 13:00)' : '';
       return {cat:'descanso-sem', trabaja:false, descanso:franja, limite:lim(false), msg:'Descanso semanal ('+g.letra+' · '+g.diaN+'): '+franja+nota+'.'};
     }
     return {cat:'trabajo', trabaja:true, descanso:null, limite:lim(false), msg:'Día de trabajo (límite '+lim(false)+').'};
   }
 
+  /* ===================== 2027 — Resolución D.G. 20/11/2026 (DOGV 10/12/2026) ===================== */
+  function grupoInfo27(lic){
+    if(lic>=1  && lic<=106) return {letra:'B', dia:1, diaN:'Lunes'};
+    if(lic>=107&& lic<=212) return {letra:'C', dia:2, diaN:'Martes'};
+    if(lic>=213&& lic<=318) return {letra:'D', dia:3, diaN:'Miércoles'};
+    if(lic>=319&& lic<=425) return {letra:'E', dia:4, diaN:'Jueves'};
+    if(lic>=426&& lic<=538) return {letra:'A', dia:5, diaN:'Viernes'};
+    return null;
+  }
+  // Especiales 24 h (toda la flota, sin descanso)
+  var ESPECIAL27 = [
+    ['2027-01-01','2027-01-01','Año Nuevo'], ['2027-06-21','2027-06-25','Hogueras / San Juan'],
+    ['2027-12-24','2027-12-25','Navidad'], ['2027-12-31','2027-12-31','Nochevieja']
+  ];
+  function fechaEspecial27(iso){ for(var i=0;i<ESPECIAL27.length;i++){ if(within(iso,ESPECIAL27[i][0],ESPECIAL27[i][1])) return ESPECIAL27[i][2]; } return null; }
+  // Semana Santa: libres toda la flota (24 h, nadie descansa)
+  var SANTA27 = {'2027-03-20':1,'2027-03-21':1,'2027-03-27':1,'2027-03-28':1};
+  // Festivos par/impar: valor = grupo que TRABAJA
+  var PARIMPAR27 = {'2027-01-06':'impares','2027-03-19':'pares','2027-03-26':'impares','2027-03-29':'pares','2027-04-08':'impares','2027-10-12':'pares','2027-11-01':'impares','2027-12-06':'pares','2027-12-08':'impares'};
+  // Refuerzo diciembre: el grupo en descanso puede entrar a las 13:00
+  var LIBRE130027 = {'2027-12-17':1,'2027-12-18':1};
+  // Ocean Race: findes con descanso 09:00–13:00
+  var OCEAN27 = {'2027-01-09':1,'2027-01-10':1,'2027-01-16':1,'2027-01-17':1};
+
+  function estado27(iso, lic, adaptado){
+    var d = new Date(iso+'T12:00:00');
+    var dow = d.getDay(), mon = d.getMonth()+1;
+    var par = (lic%2===0);
+    var esFinde = (dow===0 || dow===6);
+    var verano = within(iso,'2027-05-31','2027-09-17');   // laborables 24 h
+    function lim(fest){ return (esFinde||fest||verano) ? '24 h' : '16 h'; }
+
+    if(adaptado) return {cat:'exento', trabaja:true, descanso:null, limite:'24 h', msg:'Vehículo adaptado: exento de descansos, 24 h todos los días.'};
+
+    var fe = fechaEspecial27(iso);
+    if(fe) return {cat:'especial', trabaja:true, descanso:null, limite:'24 h', msg:fe+': 24 h toda la flota, sin descanso.'};
+    if(SANTA27[iso]) return {cat:'especial', trabaja:true, descanso:null, limite:'24 h', msg:'Semana Santa: libre toda la flota (24 h).'};
+
+    if(PARIMPAR27[iso]){
+      var t = PARIMPAR27[iso]; var yo = (t==='pares'&&par)||(t==='impares'&&!par);
+      return yo ? {cat:'festivo-trab', trabaja:true, descanso:null, limite:'24 h', msg:'Festivo: te toca TRABAJAR (24 h).'}
+                : {cat:'festivo', trabaja:false, descanso:'09:00–14:00', limite:'24 h', msg:'Festivo: descanso 09:00–14:00.'};
+    }
+
+    if(esFinde){
+      if(mon===6||mon===7||mon===8)
+        return {cat:'trabajo', trabaja:true, descanso:null, limite:'24 h', msg:'Verano: fin de semana libre (24 h).'};
+      var fechaPar = (d.getDate()%2===0);
+      var descansa = (fechaPar && !par) || (!fechaPar && par);
+      if(!descansa)
+        return {cat:'trabajo', trabaja:true, descanso:null, limite:'24 h', msg:'Fin de semana: te toca TRABAJAR (24 h).'};
+      var fin, nota='';
+      if(OCEAN27[iso]){ fin='13:00'; nota=' (Ocean Race)'; }
+      else if(LIBRE130027[iso]){ fin='13:00'; nota=' (libre a partir de las 13:00)'; }
+      else if(mon===5||mon===9||mon===10||mon===12){ fin='14:00'; }
+      else { fin='18:00'; }
+      var fr='09:00–'+fin;
+      return {cat:'descanso-finde', trabaja:false, descanso:fr, limite:'24 h', msg:'Fin de semana: descanso '+fr+nota+'.'};
+    }
+
+    var g = grupoInfo27(lic);
+    if(g && dow===g.dia){
+      var franja = LIBRE130027[iso] ? '02:00–13:00'
+                 : (within(iso,'2027-05-31','2027-09-03') ? '02:00–14:00' : '02:00–22:00');
+      var nota2 = LIBRE130027[iso] ? ' (refuerzo: libre a partir de las 13:00)' : '';
+      return {cat:'descanso-sem', trabaja:false, descanso:franja, limite:lim(false), msg:'Descanso semanal ('+g.letra+' · '+g.diaN+'): '+franja+nota2+'.'};
+    }
+    return {cat:'trabajo', trabaja:true, descanso:null, limite:lim(false), msg:'Día de trabajo (límite '+lim(false)+').'};
+  }
+
+  /* ===================== común ===================== */
+  function grupoInfo(lic, year){ return (year===2027) ? grupoInfo27(lic) : grupoInfo26(lic); }
+  function estado(iso, lic, adaptado, year){ return (year===2027) ? estado27(iso,lic,adaptado) : estado26(iso,lic,adaptado); }
   function horasMax(est){
     if(!est.descanso) return est.limite==='24 h' ? 24 : 16;
     var m = est.descanso.match(/(\d\d):(\d\d)–(\d\d):(\d\d)/);
@@ -225,38 +278,35 @@
   const COL={ 'exento':'var(--c-exe)','trabajo':'var(--c-trab)','refuerzo':'var(--c-ref)','especial':'var(--c-esp)',
     'festivo-trab':'var(--c-trab)','finde-trab':'var(--c-trab)','descanso-sem':'var(--c-desc)','descanso-finde':'var(--c-914)',
     'festivo':'var(--c-914)' };
-  const TAG={ 'exento':'Exento','trabajo':'Trabajo','refuerzo':'Trabajo','especial':'24 h','festivo-trab':'Festivo','finde-trab':'Finde',
-    'descanso-sem':'Descanso','descanso-finde':'9–14','festivo':'9–14' };
-  let year=2026, month=8, sel=null;   // month 0-11; por defecto septiembre
+  let year=2026, month=8, sel=null;
 
   function lic(){ let v=parseInt($('lic').value,10); return (v>=1&&v<=538)?v:null; }
   function adap(){ return $('adaptado').checked; }
   function iso(y,m,d){ return y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0'); }
-  function h1(hh){ return String(parseInt(hh,10)); }   // "09"->"9", "24"->"24"
-  // Bloque de descanso (dentro del mismo día 00:00–23:59)
+  function h1(hh){ return String(parseInt(hh,10)); }
   function restBlock(desc){ const m=desc.match(/(\d\d):\d\d–(\d\d):\d\d/); return h1(m[1])+'–'+(m[2]==='24'?'24':h1(m[2])); }
-  // Tramos que SÍ puedes trabajar dentro del día (00–23:59). Medianoche = 00.
   function fmtHora(x){ return (x===0||x===24)?'00':String(x); }
   function segArr(desc){ if(!desc) return []; const m=desc.match(/(\d\d):\d\d–(\d\d):\d\d/); const a=parseInt(m[1],10), b=(m[2]==='24'?24:parseInt(m[2],10));
     const s=[]; if(a>0) s.push('de 00 a '+fmtHora(a)); if(b<24) s.push('de '+fmtHora(b)+' a 00'); return s; }
   function segStr(desc){ return segArr(desc).join(' y '); }
-  // Versión compacta para la casilla (una línea por tramo)
   function segCompact(desc){ if(!desc) return []; const m=desc.match(/(\d\d):\d\d–(\d\d):\d\d/); const a=parseInt(m[1],10), b=(m[2]==='24'?24:parseInt(m[2],10));
     const s=[]; if(a>0) s.push('0–'+a); if(b<24) s.push(b+'–24'); return s; }
 
+  function pintaAnios(){ $('y2026').classList.toggle('on',year===2026); $('y2027').classList.toggle('on',year===2027); }
+
   function pintaGrupo(){
     const l=lic(); if(!l){ $('grupo').textContent=''; return; }
-    const g=DESCANSOS.grupoInfo(l);
+    const g=DESCANSOS.grupoInfo(l, year);
     $('grupo').innerHTML = (adap()? 'Vehículo adaptado: sin descansos.' :
-      'Licencia '+l+' · '+(l%2===0?'PAR':'IMPAR')+' · último dígito '+(l%10)+' · descanso semanal: letra '+g.letra+' ('+g.diaN+').');
+      'Licencia '+l+' · '+(l%2===0?'PAR':'IMPAR')+' · descanso semanal: letra '+g.letra+' ('+g.diaN+').');
   }
 
   function render(){
-    $('mesTit').textContent = MESES[month]+' 2026';
+    $('mesTit').textContent = MESES[month]+' '+year;
     const cal=$('cal'); cal.innerHTML='';
     const l=lic();
     const first=new Date(year,month,1);
-    let off=(first.getDay()+6)%7;              // Lun=0
+    let off=(first.getDay()+6)%7;
     for(let i=0;i<off;i++){ const v=document.createElement('div'); v.className='dia vacio'; cal.appendChild(v); }
     const dim=new Date(year,month+1,0).getDate();
     for(let d=1; d<=dim; d++){
@@ -264,9 +314,8 @@
       const dayISO=iso(year,month,d);
       if(!l){ cell.style.background='#c7ced2'; cell.innerHTML='<div class="top"><span class="n">'+d+'</span></div>'; }
       else{
-        const est=DESCANSOS.estado(dayISO,l,adap());
+        const est=DESCANSOS.estado(dayISO,l,adap(),year);
         cell.style.background=COL[est.cat]||'#888';
-        let r = est.cat==='refuerzo' ? '<span class="r">R</span>' : '<span></span>';
         const h = Math.round(DESCANSOS.horasMax(est));
         const lab = est.cat==='refuerzo' ? 'Refuerzo' : 'Trabajo';
         const segs = segCompact(est.descanso).map(s=>'<div class="seg">'+s+'</div>').join('');
@@ -277,24 +326,23 @@
       cell.dataset.iso=dayISO;
       cal.appendChild(cell);
     }
-    // detalle por defecto
     if(l){ if(!sel || sel.slice(0,7)!==iso(year,month,1).slice(0,7)) sel=defaultSel(); verDetalle(sel); }
     marcar();
   }
   function defaultSel(){
-    const hoy=new Date(); const hy=hoy.getFullYear(), hm=hoy.getMonth();
-    if(hy===2026 && hm===month) return iso(2026,month,hoy.getDate());
+    const hoy=new Date();
+    if(hoy.getFullYear()===year && hoy.getMonth()===month) return iso(year,month,hoy.getDate());
     return iso(year,month,1);
   }
   function marcar(){ document.querySelectorAll('.dia').forEach(c=>{ c.classList.toggle('sel', c.dataset.iso===sel && !c.classList.contains('vacio')); }); }
   function verDetalle(dayISO){
     const l=lic(); if(!l) return;
-    const est=DESCANSOS.estado(dayISO,l,adap());
+    const est=DESCANSOS.estado(dayISO,l,adap(),year);
     const d=new Date(dayISO+'T12:00:00');
     const dias=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
     const det=$('detalle'); det.style.background=COL[est.cat]||'#888';
     const h = Math.round(DESCANSOS.horasMax(est));
-    det.querySelector('.f').textContent = dias[d.getDay()]+', '+d.getDate()+' de '+MESES[month];
+    det.querySelector('.f').textContent = dias[d.getDay()]+', '+d.getDate()+' de '+MESES[month]+' '+year;
     if(est.descanso){
       det.querySelector('.m').textContent = 'Descanso obligatorio '+restBlock(est.descanso)+' h';
       det.querySelector('.h').textContent = 'Trabajas '+segStr(est.descanso)+'  ('+h+' h)';
@@ -303,16 +351,22 @@
       det.querySelector('.h').textContent = 'Puedes trabajar hasta '+est.limite;
     }
   }
+  function pintaFoot(){
+    if(year===2027) $('foot').innerHTML='Resolución D.G. de 20/11/2026 (DOGV 10/12/2026),<br>régimen de servicio y descanso del taxi en el APC de Alicante 2027.';
+    else $('foot').innerHTML='Resolución D.G. de 27/11/2025 (DOGV 03/12/2025) y corrección 10/12/2025,<br>régimen de servicio y descanso del taxi en el APC de Alicante 2026.';
+    $('aviso').innerHTML='Ayuda <b>no oficial</b>. Manda la resolución de la Junta. Válida para <b>'+year+'</b>. Los vehículos adaptados no tienen descansos ni límite de horas.';
+  }
+  function setYear(y){ if(y===year) return; year=y; month=0; sel=null; const h=new Date(); if(h.getFullYear()===year) month=h.getMonth(); pintaAnios(); pintaFoot(); pintaGrupo(); render(); }
 
   $('lic').addEventListener('input',()=>{ sel=null; pintaGrupo(); render(); });
   $('adaptado').addEventListener('change',()=>{ pintaGrupo(); render(); });
   $('prev').addEventListener('click',()=>{ if(month>0){month--; sel=null; render();} });
   $('next').addEventListener('click',()=>{ if(month<11){month++; sel=null; render();} });
+  $('y2026').addEventListener('click',()=>setYear(2026));
+  $('y2027').addEventListener('click',()=>setYear(2027));
 
-  // arranque en el mes actual si estamos en 2026
-  (function(){ const h=new Date(); if(h.getFullYear()===2026) month=h.getMonth();
-    $('foot').innerHTML='Resolución D.G. de 27/11/2025 (DOGV 03/12/2025),<br>régimen de servicio y descanso del taxi en el APC de Alicante 2026.';
-    pintaGrupo(); render(); })();
+  (function(){ const h=new Date(); year=(h.getFullYear()===2027)?2027:2026; month=(h.getFullYear()===year)?h.getMonth():0;
+    pintaAnios(); pintaFoot(); pintaGrupo(); render(); })();
 
   if('serviceWorker' in navigator){ window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); }); }
 </script>
